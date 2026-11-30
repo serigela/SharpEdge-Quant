@@ -4,6 +4,7 @@
 #include <sstream>
 #include <algorithm>
 #include <cmath>
+#include <stdexcept>
 
 Backtester::Backtester() 
     : m_initialCapital(10000.0), 
@@ -51,8 +52,16 @@ bool Backtester::loadSignalsFromCSV(const std::string& filePath) {
         std::getline(ss, signalStr, ',');
         
         try {
-            double price = std::stod(priceStr);
-            int signal = std::stoi(signalStr);
+            size_t priceEnd = 0;
+            size_t signalEnd = 0;
+            double price = std::stod(priceStr, &priceEnd);
+            int signal = std::stoi(signalStr, &signalEnd);
+            if (timestamp.find_first_not_of(" \t\r") == std::string::npos ||
+                priceStr.find_first_not_of(" \t\r", priceEnd) != std::string::npos ||
+                signalStr.find_first_not_of(" \t\r", signalEnd) != std::string::npos ||
+                !std::isfinite(price) || price <= 0.0 || (signal != 0 && signal != 1)) {
+                throw std::invalid_argument("expected timestamp, positive finite price and binary signal");
+            }
             
             // Add to signals
             m_signals.push_back({timestamp, price, signal});

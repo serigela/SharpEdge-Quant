@@ -9,12 +9,17 @@ int main() {
         std::ofstream file(path);
         file << "timestamp,price,signal\n"
              << "2024-01-01,100,1\n2024-01-02,102,1\n"
-             << "2024-01-03,101,0\n2024-01-04,105,1\n";
+             << "2024-01-03,101,0\n2024-01-04,105,1\r\n"
+             << "2024-01-05,0,1\n2024-01-06,nan,1\n"
+             << "2024-01-07,inf,1\n2024-01-08,99xyz,1\n"
+             << "2024-01-09,100,2\n2024-01-10,100,1xyz\n";
     }
     Backtester engine(10000, 0.0005, 0);
     assert(engine.loadSignalsFromCSV(path));
     engine.runBacktest();
     const auto first = engine.getResults();
+    assert(std::isfinite(first.finalEquity));
+    assert(std::abs(first.finalEquity - 10084.0105) < 0.0001);
     engine.runBacktest();
     const auto second = engine.getResults();
     assert(std::abs(first.finalEquity - second.finalEquity) < 1e-9);
