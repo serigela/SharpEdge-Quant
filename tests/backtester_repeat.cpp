@@ -2,8 +2,27 @@
 #include <cassert>
 #include <cmath>
 #include <fstream>
+#include <limits>
+#include <stdexcept>
 
 int main() {
+    const double invalid[][3] = {
+        {0, 0, 0}, {-1, 0, 0}, {10000, -0.1, 0},
+        {10000, 1, 0}, {10000, 0, -1},
+        {std::numeric_limits<double>::infinity(), 0, 0},
+        {10000, std::numeric_limits<double>::quiet_NaN(), 0},
+        {10000, 0, std::numeric_limits<double>::infinity()}
+    };
+    for (const auto& values : invalid) {
+        bool rejected = false;
+        try {
+            Backtester candidate(values[0], values[1], values[2]);
+        } catch (const std::invalid_argument&) {
+            rejected = true;
+        }
+        assert(rejected);
+    }
+
     const char* path = "repeat_signals.csv";
     {
         std::ofstream file(path);

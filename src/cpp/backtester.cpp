@@ -18,7 +18,14 @@ Backtester::Backtester(double initialCapital, double slippage, double latency)
       m_cash(initialCapital), 
       m_position(0),
       m_slippage(slippage),
-      m_latency(latency) {}
+      m_latency(latency) {
+    if (!std::isfinite(initialCapital) || initialCapital <= 0.0 ||
+        !std::isfinite(slippage) || slippage < 0.0 || slippage >= 1.0 ||
+        !std::isfinite(latency) || latency < 0.0) {
+        throw std::invalid_argument(
+            "capital must be positive, slippage in [0, 1), and latency nonnegative and finite");
+    }
+}
 
 bool Backtester::loadSignalsFromCSV(const std::string& filePath) {
     std::ifstream file(filePath);
