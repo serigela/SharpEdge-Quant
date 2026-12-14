@@ -109,8 +109,10 @@ void Backtester::runBacktest() {
             double effectivePrice = signal.price;
             if (m_latency > 0.0) {
                 // Find the price after latency
-                size_t latencySteps = static_cast<size_t>(m_latency * 10);  // Assume 0.1 second per step
-                size_t nextIdx = std::min(i + latencySteps, m_signals.size() - 1);
+                const size_t remaining = m_signals.size() - 1 - i;
+                const size_t latencySteps = m_latency >= static_cast<double>(remaining) / 10.0
+                    ? remaining : static_cast<size_t>(m_latency * 10.0);
+                size_t nextIdx = i + latencySteps;
                 effectivePrice = m_signals[nextIdx].price;
             }
             

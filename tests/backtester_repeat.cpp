@@ -44,5 +44,9 @@ int main() {
     assert(std::abs(first.finalEquity - second.finalEquity) < 1e-9);
     assert(std::abs(first.sharpeRatio - second.sharpeRatio) < 1e-9);
     assert(first.totalTrades == second.totalTrades);
+    Backtester delayed(10000, 0.0005, std::numeric_limits<double>::max());
+    assert(delayed.loadSignalsFromCSV(path));
+    delayed.runBacktest();
+    assert(std::isfinite(delayed.getResults().finalEquity));
     std::remove(path);
 }
