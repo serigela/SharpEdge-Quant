@@ -49,4 +49,8 @@ int main() {
     delayed.runBacktest();
     assert(std::isfinite(delayed.getResults().finalEquity));
     std::remove(path);
+    assert(!engine.loadSignalsFromCSV(path));
+    engine.runBacktest();
+    assert(engine.getResults().finalEquity == 0.0);
+    assert(engine.getResults().totalTrades == 0);
 }

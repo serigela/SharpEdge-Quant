@@ -28,13 +28,8 @@ Backtester::Backtester(double initialCapital, double slippage, double latency)
 }
 
 bool Backtester::loadSignalsFromCSV(const std::string& filePath) {
-    std::ifstream file(filePath);
-    if (!file.is_open()) {
-        std::cerr << "Error: Could not open file " << filePath << std::endl;
-        return false;
-    }
-
     // Clear previous data
+    m_trades.clear();
     m_signals.clear();
     m_equity.clear();
     m_drawdowns.clear();
@@ -43,6 +38,12 @@ bool Backtester::loadSignalsFromCSV(const std::string& filePath) {
     // Reset cash and position
     m_cash = m_initialCapital;
     m_position = 0;
+
+    std::ifstream file(filePath);
+    if (!file.is_open()) {
+        std::cerr << "Error: Could not open file " << filePath << std::endl;
+        return false;
+    }
 
     // Read the header
     std::string line;
